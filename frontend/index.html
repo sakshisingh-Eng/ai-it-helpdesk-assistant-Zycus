@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT Helpdesk Assistant</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>IT Helpdesk Assistant</h1>
+    <nav><a href="index.html" class="active">Chat</a><a href="dashboard.html">Dashboard</a></nav>
+  </header>
+  <main class="chat-page">
+    <section class="card">
+      <label for="user">Logged in as (mock login)</label>
+      <select id="user"></select>
+      <p id="user-info" class="muted"></p>
+    </section>
+    <section id="messages" class="card messages" aria-live="polite"></section>
+    <form id="chat-form" class="card">
+      <textarea id="message" rows="3" maxlength="2000" placeholder="Describe your IT issue..." required></textarea>
+      <button type="submit" id="send">Send</button>
+    </form>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>

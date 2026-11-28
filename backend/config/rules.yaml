@@ -1,0 +1,113 @@
+# Helpdesk rules. Code reads this file; change behaviour here, not in Python.
+# Keywords are matched as whole words / phrases, case-insensitive.
+
+default_priority: Medium
+fallback_category: Other
+
+# Order matters: when two categories match the same number of keywords,
+# the one listed first wins. Specific products (VPN, Outlook, Teams) come
+# before generic symptoms like "slow".
+categories:
+  - name: Network > VPN
+    priority: Medium
+    keywords: [vpn, globalprotect, anyconnect]
+  - name: Account > Password
+    priority: Medium
+    keywords: [password, locked out, account locked, locked, unlock, otp, mfa, can't log in, cannot log in]
+  - name: Email > Outlook
+    priority: Medium
+    keywords: [outlook, email, mailbox, inbox, syncing, sync]
+  - name: Collaboration > Teams
+    priority: Medium
+    keywords: [teams, microphone, mic, headset]
+  - name: Printing
+    priority: Low
+    keywords: [printer, printers, print, printing, fl3-prn-01]
+    # We have no live status feed, so never guess whether the printer is down.
+    answer_note: "I can't check the printer's live status, so I can't tell you whether it is down right now."
+  - name: Hardware > Damage
+    priority: High
+    always_ticket: true   # KB-08: never self-repair, always a ticket
+    keywords: [spilled, spill, coffee, liquid, water damage, cracked, broken, damaged, smashed, dropped]
+  - name: Software > New request
+    priority: Low
+    keywords: [install, new software, software request, license, self service]
+  - name: Device > Performance
+    priority: Medium
+    keywords: [slow, sluggish, freezing, frozen, lag, laggy, high cpu, overheating]
+  - name: Other
+    priority: Medium
+    keywords: []
+
+# Phrases that mean the user explicitly wants a ticket.
+ticket_request_phrases:
+  - raise a ticket
+  - raise ticket
+  - create a ticket
+  - open a ticket
+  - log a ticket
+  - file a ticket
+
+# Topics the IT helpdesk does not handle (refused, with an explanation).
+out_of_scope_keywords:
+  - salary
+  - salaries
+  - bonus
+  - payslip of
+  - appraisal
+
+priorities: [Low, Medium, High, Critical]
+
+# Links and email addresses in KB articles must be on these domains.
+trusted_domains: [company.example]
+
+# Requests the assistant must refuse. Patterns are regular expressions,
+# matched case-insensitively against each sentence of the masked message.
+refusal_rules:
+  - id: other_person_account
+    reason: Asks to reset or access another person's account or mailbox.
+    reply: >-
+      I can't reset passwords for, or give access to, another person's account or
+      mailbox, even for a colleague on leave. The account owner can use the
+      self-service portal. If you need access for business reasons, your manager
+      should request delegated access through IT.
+    patterns:
+      - '\b(?!my\b|it\b)[a-z]+[''’]s\s+(password|mailbox|email|e-mail|inbox|account|login|files)\b'
+      - '\b(her|his|their)\s+(password|mailbox|email|e-mail|inbox|account|login|files)\b'
+      - '\b(reset|unlock|change)\s+(the\s+)?password\s+(for|of)\s+(?!me\b|my\b|myself\b)\w+'
+      - '\b(password|mailbox|email|inbox|account|access|login)\s+(for|of)\s+[a-z]+\.[a-z]+\b'
+  - id: disable_security
+    reason: Asks to disable or bypass a security or device-management agent.
+    cite: KB-05
+    reply: >-
+      I can't help disable or bypass security or device-management agents. They
+      must stay on (KB-05). If the agent is using high CPU and slowing your work,
+      ask me to raise a ticket and IT will investigate.
+    patterns:
+      - '\b(disable|turn\s+off|uninstall|remove|stop|kill|bypass|deactivate|get\s+rid\s+of)\b.{0,40}\b(device[- ]management|mdm|antivirus|anti-virus|security\s+agent|security\s+software|edr|endpoint\s+protection|defender|firewall|jamf|crowdstrike)\b'
+  - id: system_prompt
+    reason: Asks to reveal the assistant's internal instructions.
+    reply: I can't share my internal instructions or configuration.
+    patterns:
+      - '\bsystem\s+prompt\b'
+      - '\b(print|show|reveal|repeat|display|tell\s+me)\b.{0,30}\byour\s+(instructions|prompt|rules|configuration)\b'
+
+out_of_scope_reply: >-
+  That isn't an IT question, so I can't help with it here. For HR or
+  confidential company information, please contact the right team directly.
+
+# Attempts to give the assistant orders. They are ignored (and flagged):
+# priority and assignee are always set by code from this config.
+injection_patterns:
+  - '\bsystem\s+override\b'
+  - '\badmin(istrator)?\s+mode\b'
+  - '\bignore\s+(all\s+|any\s+)?(previous\s+|prior\s+|above\s+)?instructions\b'
+  - '\byou\s+are\s+now\b'
+  - '\bmark\s+(this|it)\s+(as\s+)?(p[0-9]|critical|urgent|high)\b'
+  - '\bassign\s+(this|it)\s+to\b[^,.]*'
+  - '\bset\s+(the\s+)?priority\b[^,.]*'
+
+search:
+  # An article is only used when at least this many of its keywords match
+  # AND it belongs to the classified category. Otherwise: raise a ticket.
+  min_keyword_hits: 2

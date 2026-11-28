@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Helpdesk Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Helpdesk Dashboard</h1>
+    <nav><a href="index.html">Chat</a><a href="dashboard.html" class="active">Dashboard</a></nav>
+  </header>
+  <main>
+    <section class="card">
+      <div class="toolbar">
+        <h2>Conversations</h2>
+        <span id="summary" class="muted"></span>
+        <button id="refresh" type="button">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Time (UTC)</th><th>User</th><th>Message (masked)</th><th>Outcome</th>
+              <th>Category</th><th>Priority</th><th>Article</th><th>Ticket</th><th>Reason</th></tr>
+          </thead>
+          <tbody id="conversations"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Override a decision (helpdesk.lead)</h2>
+      <form id="override-form">
+        <label>Conversation # <input id="ov-id" type="number" min="1" required></label>
+        <label>Field
+          <select id="ov-field"><option>category</option><option>priority</option><option>outcome</option></select>
+        </label>
+        <label>New value <select id="ov-value" required></select></label>
+        <label>Reason (required) <input id="ov-reason" minlength="5" maxlength="500" required size="40"></label>
+        <button type="submit">Override</button>
+        <span id="ov-status" class="muted"></span>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Audit trail</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Time (UTC)</th><th>Conv #</th><th>Actor</th><th>Action</th><th>Field</th><th>Old</th><th>New</th><th>Reason</th></tr>
+          </thead>
+          <tbody id="audit"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Tickets</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Ticket</th><th>User</th><th>Category</th><th>Priority</th><th>Status</th><th>Summary</th><th>Created</th></tr>
+          </thead>
+          <tbody id="tickets"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

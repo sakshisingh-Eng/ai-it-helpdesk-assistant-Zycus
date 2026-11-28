@@ -1,0 +1,21 @@
+{
+  "users": [
+    {"id": "amit.s", "department": "Engineering"},
+    {"id": "neha.r", "department": "Finance"},
+    {"id": "rahul.m", "department": "Sales"},
+    {"id": "sana.k", "department": "HR"},
+    {"id": "vikram.p", "department": "Engineering"},
+    {"id": "divya.n", "department": "Marketing"},
+    {"id": "arjun.t", "department": "Operations"}
+  ],
+  "open_tickets": [
+    {
+      "ticket_id": "INC-1042",
+      "user_id": "rahul.m",
+      "category": "Email > Outlook",
+      "priority": "Medium",
+      "summary": "Outlook not syncing",
+      "days_ago": 1
+    }
+  ]
+}
